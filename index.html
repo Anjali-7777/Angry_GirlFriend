@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slap The Drama 💢</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="spark spark-one">✦</div><div class="spark spark-two">♡</div>
+  <main class="app">
+    <div class="topline"><span class="pill">💗 FEELINGS DEPARTMENT</span><span class="tiny">100% virtual · 0% actual violence</span></div>
+    <header>
+      <div class="eyebrow">ATTENTION, BOYFRIEND 🚨</div>
+      <h1>SLAP THE <span>DRAMA.</span></h1>
+      <p class="subtitle">I'm angry. You're on thin ice. Tap the virtual slap and then prepare a REAL apology. 😤</p>
+    </header>
+
+    <section class="slap-card">
+      <div class="card-label">ANGER LEVEL <span id="angerLabel">MAXIMUM 😡</span></div>
+      <div class="emoji-stage" id="emojiStage" aria-live="polite">
+        <div class="impact" id="impact">POW!</div>
+        <button class="slap-emoji" id="slapButton" aria-label="Give a virtual slap">👋</button>
+        <div class="face">😡</div>
+        <div class="stage-caption" id="stageCaption">Tap the hand. Release the drama.</div>
+      </div>
+      <div class="slap-count">VIRTUAL SLAPS DELIVERED: <strong id="count">0</strong></div>
+      <button class="primary-btn" id="slapNow">👋 SLAP! (VIRTUALLY)</button>
+      <p class="microcopy">No humans were harmed. Only his imaginary ego. 💅</p>
+    </section>
+
+    <section class="message-card">
+      <div class="section-icon">💢</div>
+      <div>
+        <p class="mini-heading">OFFICIAL ANGRY MESSAGE</p>
+        <h2>Dear Boyfriend,</h2>
+        <p class="angry-message">Congratulations! 🏆 You've managed to make your favourite girl ANGRY. I am not accepting “it's not a big deal,” “calm down,” or a single dry “sorry.” I deserve honesty, effort, and an apology that actually means something. Think carefully. Choose your next words wisely. 😤💗</p>
+        <p class="signature">— Your very cute, currently furious girlfriend 💋</p>
+      </div>
+    </section>
+
+    <section class="apology-card">
+      <div class="apology-header"><span>💌</span><div><p class="mini-heading">THE APOLOGY CORNER</p><h2>Okay, your turn.</h2></div></div>
+      <p class="subtitle small">Write an apology with actual accountability. “Sorry you got upset” does NOT count, sir. 🙄</p>
+      <label for="apologyName">Boyfriend's name (optional)</label>
+      <input id="apologyName" type="text" placeholder="Your name, troublemaker..." maxlength="60" />
+      <label for="apologyText">Your apology letter</label>
+      <textarea id="apologyText" rows="6" placeholder="I'm sorry for... I understand that... Next time, I will..."></textarea>
+      <div class="button-row">
+        <button class="primary-btn" id="previewBtn">💌 Read my apology</button>
+        <button class="secondary-btn" id="copyBtn">📋 Copy letter</button>
+      </div>
+      <div class="preview" id="preview" hidden></div>
+      <p class="microcopy">This page doesn't send messages automatically. Use the buttons below to open your email or WhatsApp with your letter prepared.</p>
+      <div class="button-row contact-row">
+        <a class="contact-btn whatsapp" id="whatsappLink" href="https://wa.me/918620050503" target="_blank" rel="noopener">💚 Send via WhatsApp</a>
+        <a class="contact-btn email" id="emailLink" href="mailto:anjalipatalbansi637@gmail.com">💌 Send via Email</a>
+      </div>
+    </section>
+
+    <footer>MADE WITH LOVE, SASS & A LITTLE BIT OF RAGE 💗💢<br/><span>Take a breath, drink some water, and communicate when you're ready.</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

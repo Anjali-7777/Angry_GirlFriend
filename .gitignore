@@ -1,0 +1,26 @@
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# JavaScript tooling
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Local separated Git metadata used by this workspace
+.git-metadata/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

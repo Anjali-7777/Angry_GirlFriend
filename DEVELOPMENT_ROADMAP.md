@@ -1,0 +1,116 @@
+# LoveLedger Development Roadmap
+
+## Current status
+
+- Current phase: Phase 1 — project audit and architecture planning
+- Current module: Day 1 — audit, folder structure, and development environment
+- Product target: LoveLedger — Remember Her. Understand Her. Make Every Moment Count.
+- Audit date: 2026-12-19
+- Implementation status: No architecture changes made yet
+
+## Phase 1 audit
+
+### Existing structure
+
+The project currently contains only three files:
+
+```text
+index.html   Single-page markup for the virtual slap and apology experience
+style.css    Responsive pink-themed presentation and animations
+script.js    Client-side slap counter, apology preview/copy, and share links
+```
+
+There is no package manifest, frontend framework, backend service, database schema, migration system, test suite, environment file, README, or deployment configuration. The workspace did not contain writable standard `.git` metadata, so a separate local Git metadata directory was initialized at `.git-metadata/.git`; commands must currently use `--git-dir=.git-metadata/.git --work-tree=.` until the workspace supports a normal checkout.
+
+### Reusable work
+
+- The visual language is a useful starting point: pastel gradients, rounded cards, typography pairing, restrained floating decoration, and responsive mobile rules.
+- The virtual slap interaction can become the core of the Apology Department. Its animation is CSS-based and does not imply real-world violence.
+- The apology preview and clipboard fallback provide a small reusable interaction pattern.
+- WhatsApp and email links demonstrate the intended sharing channels, but their recipients must become user-configurable and server-safe.
+
+### Current behavior
+
+- The slap counter exists only in JavaScript memory and resets on reload.
+- Slap animation and rotating messages are functional in a browser.
+- Apology preview and copy are functional when text is entered.
+- WhatsApp/email links are prepared client-side when clicked.
+- No user identity, persistence, authorization, server validation, reminders, notifications, or uploads exist.
+
+### Findings requiring migration
+
+- `script.js` hardcodes `Anjali` in the generated letter.
+- `index.html` and `script.js` hardcode a WhatsApp number and email recipient.
+- The current page title and copy are branded as “Slap The Drama,” not LoveLedger.
+- All state is ephemeral; the slap counter, apology history, and profile data are not stored.
+- External Google Fonts are loaded directly from CSS, which should be made optional or self-hosted for production resilience.
+- There are no accessibility, security, privacy, or input-length guarantees beyond a small name limit.
+- Share links can expose relationship content to an external service; sharing must be explicit and use the signed-in user's configured recipient data.
+
+## Target architecture
+
+Use a small monorepo that stays affordable and runnable on an ordinary laptop:
+
+```text
+loveledger/
+  apps/
+    web/          React + TypeScript + Vite frontend
+    api/          FastAPI backend, SQLAlchemy, Pydantic
+  packages/
+    contracts/    Shared API types/schema documentation
+  infra/
+    docker-compose.yml  Local PostgreSQL and optional worker services
+  tests/
+  .env.example
+  README.md
+  DEVELOPMENT_ROADMAP.md
+```
+
+Recommended production foundations:
+
+- React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Lucide React.
+- FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, and Pydantic validation.
+- Argon2id password hashing, short-lived access tokens, rotated refresh tokens, and HTTP-only secure cookies where deployment permits.
+- A background worker/scheduler abstraction for reminders; start with an affordable local/hosted worker and keep provider adapters replaceable.
+- Object storage abstraction for private media; local storage is for development only.
+- Server-side AI provider adapter with retrieval from authorized structured records; no API keys in the browser.
+- Capacitor only after the stable web product is live, consistent with the workflow instructions.
+
+## Ordered implementation plan
+
+Each day/module is a separate feature branch. The module must be implemented, tested, documented, and reviewed before the next module begins.
+
+| Order | Module | Main deliverables | Exit criteria |
+| --- | --- | --- | --- |
+| 1 | Audit and foundation | Monorepo structure, local development, `.env.example`, database baseline, security conventions | App starts locally; docs and checks pass |
+| 2 | Authentication | Registration, login, logout, refresh, verification/reset extension points, protected API | Passwords hashed; cross-user access tests pass |
+| 3 | Onboarding/dashboard | Relationship profile, girlfriend details, personalized dashboard, days-together calculation | Profile is persisted and rendered for the authenticated user |
+| 4 | Her Diary | Categorized CRUD entries, search, private/shared flags, dates and reminders | Ownership and visibility tests pass |
+| 5 | Family, memories, dates | Timeline, important dates, family events, date CRUD | Records persist and remain user-isolated |
+| 6 | Calendar/reminders | Recurrence, timezone-aware next occurrence, reminder preferences, in-app history | Duplicate-prevention and recurrence tests pass |
+| 7 | Wishlist/gifts | Products, priority/status, budget, secret surprise mode | Secret fields never appear in shared responses |
+| 8 | Apology Department | Persistent slap records, apology history/templates, commitments, check-in reminders | Existing interaction retained without hardcoded people/recipients |
+| 9 | Cards/gifting studio | Templates, customization, private media, preview/download/share flow | Generated cards and sharing are explicit and tested |
+| 10 | Her Handbook AI | Retrieval, fact/suggestion distinction, history clearing, provider config | Unknown facts are not invented; authorization tests pass |
+| 11 | Long-distance mode | Invites, permissions, timezone tools, shared content | Consent and per-record visibility are enforced |
+| 12 | Optional cycle tracker | Explicit consent, private encrypted/sensitive handling, estimates, deletion | Disabled by default and excluded from sharing/AI |
+| 13 | Themes/wallpapers | Theme preferences, private uploads, section styling | Upload validation and deletion work |
+| 14 | Integration/security QA | Full tests, accessibility/responsive checks, rate limits, error monitoring hooks | No critical defects; production checklist complete |
+| 15 | Web deployment | Hosted frontend/API/database, HTTPS, migrations, backups, live verification | Live URL verified; limitations documented |
+| 16 | Android follow-up | Capacitor shell, permissions, deep links, signing, AAB preparation | Web product is stable before Android work starts |
+
+## Non-negotiable product rules
+
+- Never hardcode personal names, phone numbers, email recipients, credentials, or API keys.
+- Every private record is scoped by authenticated user ID in backend queries.
+- Health data is opt-in, private, separately protected, and deletable.
+- AI distinguishes saved facts from suggestions and says when information is unknown.
+- The slap feature remains explicitly virtual and accountability-focused.
+- No feature is marked complete until its frontend, backend, persistence, authorization, responsive behavior, and relevant tests are verified.
+
+## Day 1 blockers and next action
+
+Local version control is now available through `.git-metadata/.git`, with `origin` set to `https://github.com/Anjali-7777/Angry_GirlFriend.git` and the local branch set to `main`. Fetching the remote history failed because this environment could not resolve `github.com`; therefore no remote alignment, commit, or push is claimed. Once network/GitHub access is available, fetch and inspect the remote before creating the first feature branch or committing the documented audit.
+
+Next implementation step after repository access is available: create the foundation branch and scaffold the web/API/local PostgreSQL structure, preserving the current three-file experience until the Apology Department migration.
+

@@ -1,0 +1,13 @@
+{
+  "name": "loveledger",
+  "version": "0.2.0",
+  "private": true,
+  "description": "LoveLedger relationship companion",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/auth.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,156 @@
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { URL } = require('node:url');
+
+const ROOT = __dirname;
+const DATA_DIR = path.join(ROOT, 'data');
+const DATA_FILE = path.join(DATA_DIR, 'store.json');
+const PORT = Number(process.env.PORT || 3000);
+const isProduction = process.env.NODE_ENV === 'production';
+
+function ensureStore() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(DATA_FILE)) {
+    fs.writeFileSync(DATA_FILE, JSON.stringify({ users: [], sessions: [] }, null, 2));
+  }
+}
+
+function readStore() {
+  ensureStore();
+  try { return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); }
+  catch { return { users: [], sessions: [] }; }
+}
+
+function writeStore(store) {
+  ensureStore();
+  const temp = `${DATA_FILE}.tmp`;
+  fs.writeFileSync(temp, JSON.stringify(store, null, 2));
+  fs.renameSync(temp, DATA_FILE);
+}
+
+function id() { return crypto.randomUUID(); }
+function now() { return new Date().toISOString(); }
+function hash(value) { return crypto.createHash('sha256').update(value).digest('hex'); }
+function passwordHash(password, salt = crypto.randomBytes(16).toString('hex')) {
+  const derived = crypto.pbkdf2Sync(password, salt, 120000, 32, 'sha256').toString('hex');
+  return `pbkdf2$120000$${salt}$${derived}`;
+}
+function passwordMatches(password, stored) {
+  const [, rounds, salt, expected] = String(stored).split('$');
+  if (!rounds || !salt || !expected) return false;
+  const actual = crypto.pbkdf2Sync(password, salt, Number(rounds), 32, 'sha256').toString('hex');
+  return crypto.timingSafeEqual(Buffer.from(actual), Buffer.from(expected));
+}
+
+function cleanUser(user) {
+  return { id: user.id, email: user.email, createdAt: user.createdAt, profile: user.profile || null };
+}
+function parseCookies(req) {
+  return Object.fromEntries((req.headers.cookie || '').split(';').filter(Boolean).map(part => {
+    const index = part.indexOf('=');
+    return [part.slice(0, index).trim(), decodeURIComponent(part.slice(index + 1).trim())];
+  }));
+}
+function sessionUser(req, store) {
+  const token = parseCookies(req).ll_session;
+  if (!token) return null;
+  const session = store.sessions.find(item => item.tokenHash === hash(token) && item.expiresAt > Date.now());
+  return session ? store.users.find(user => user.id === session.userId) : null;
+}
+function cookieHeader(token, maxAge) {
+  return `ll_session=${encodeURIComponent(token)}; Max-Age=${maxAge}; Path=/; HttpOnly; SameSite=Lax${isProduction ? '; Secure' : ''}`;
+}
+function send(res, status, payload, headers = {}) {
+  const body = payload === null ? '' : JSON.stringify(payload);
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
+  res.end(body);
+}
+function sendFile(res, file, contentType) {
+  res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'no-cache' });
+  res.end(fs.readFileSync(path.join(ROOT, file)));
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', chunk => { body += chunk; if (body.length > 100000) req.destroy(); });
+    req.on('end', () => { try { resolve(body ? JSON.parse(body) : {}); } catch { reject(new Error('Invalid JSON')); } });
+    req.on('error', reject);
+  });
+}
+function text(value, max = 120) { return typeof value === 'string' ? value.trim().slice(0, max) : ''; }
+function email(value) { return text(value, 254).toLowerCase(); }
+function validPassword(value) { return typeof value === 'string' && value.length >= 8 && value.length <= 128; }
+function daysTogether(startDate) {
+  if (!startDate) return null;
+  const start = new Date(`${startDate}T00:00:00Z`);
+  if (Number.isNaN(start.getTime())) return null;
+  return Math.max(0, Math.floor((Date.now() - start.getTime()) / 86400000));
+}
+function nextBirthday(date) {
+  if (!date) return null;
+  const source = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(source.getTime())) return null;
+  const today = new Date();
+  let next = new Date(Date.UTC(today.getUTCFullYear(), source.getUTCMonth(), source.getUTCDate()));
+  if (next.getTime() < Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())) next.setUTCFullYear(next.getUTCFullYear() + 1);
+  return Math.ceil((next - new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))) / 86400000);
+}
+
+async function handler(req, res) {
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const store = readStore();
+  const user = sessionUser(req, store);
+  try {
+    if (req.method === 'GET' && url.pathname === '/') return sendFile(res, 'index.html', 'text/html; charset=utf-8');
+    if (req.method === 'GET' && url.pathname === '/style.css') return sendFile(res, 'style.css', 'text/css; charset=utf-8');
+    if (req.method === 'GET' && url.pathname === '/script.js') return sendFile(res, 'script.js', 'text/javascript; charset=utf-8');
+    if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, service: 'loveledger' });
+    if (req.method === 'POST' && url.pathname === '/api/auth/register') {
+      const body = await readBody(req);
+      const address = email(body.email);
+      if (!/^\S+@\S+\.\S+$/.test(address)) return send(res, 400, { error: 'Enter a valid email address.' });
+      if (!validPassword(body.password)) return send(res, 400, { error: 'Password must be 8–128 characters.' });
+      if (store.users.some(item => item.email === address)) return send(res, 409, { error: 'An account with this email already exists.' });
+      const created = { id: id(), email: address, passwordHash: passwordHash(body.password), createdAt: now(), profile: null };
+      store.users.push(created); writeStore(store);
+      return send(res, 201, { user: cleanUser(created), requiresOnboarding: true });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/auth/login') {
+      const body = await readBody(req);
+      const found = store.users.find(item => item.email === email(body.email));
+      if (!found || !passwordMatches(body.password || '', found.passwordHash)) return send(res, 401, { error: 'Email or password is incorrect.' });
+      const token = crypto.randomBytes(32).toString('base64url');
+      store.sessions = store.sessions.filter(item => item.expiresAt > Date.now());
+      store.sessions.push({ id: id(), userId: found.id, tokenHash: hash(token), expiresAt: Date.now() + 1000 * 60 * 60 * 24 * 14, createdAt: now() });
+      writeStore(store);
+      return send(res, 200, { user: cleanUser(found), requiresOnboarding: !found.profile }, { 'Set-Cookie': cookieHeader(token, 60 * 60 * 24 * 14) });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/auth/logout') {
+      const token = parseCookies(req).ll_session;
+      store.sessions = store.sessions.filter(item => item.tokenHash !== hash(token || '')); writeStore(store);
+      return send(res, 200, { ok: true }, { 'Set-Cookie': cookieHeader('', 0) });
+    }
+    if (req.method === 'GET' && url.pathname === '/api/me') return send(res, user ? 200 : 401, user ? { user: cleanUser(user) } : { error: 'Authentication required.' });
+    if (req.method === 'POST' && url.pathname === '/api/onboarding') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' });
+      const body = await readBody(req);
+      const girlfriendName = text(body.girlfriendName, 80);
+      if (girlfriendName.length < 1) return send(res, 400, { error: "Tell us your girlfriend's name to personalize LoveLedger." });
+      user.profile = { girlfriendName, nickname: text(body.nickname, 80), anniversary: text(body.anniversary, 10), favoriteColor: text(body.favoriteColor, 40), updatedAt: now() };
+      writeStore(store); return send(res, 200, { user: cleanUser(user) });
+    }
+    if (req.method === 'GET' && url.pathname === '/api/dashboard') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' });
+      const profile = user.profile;
+      if (!profile) return send(res, 200, { needsOnboarding: true });
+      return send(res, 200, { needsOnboarding: false, user: cleanUser(user), stats: { daysTogether: daysTogether(profile.anniversary), birthdayCountdown: null, memories: 0, wishlist: 0 }, tip: 'Small, thoughtful consistency is more romantic than one grand gesture.', nextAction: `Add one detail about ${profile.girlfriendName} that you never want to forget.` });
+    }
+    return send(res, 404, { error: 'Not found.' });
+  } catch (error) { return send(res, error.message === 'Invalid JSON' ? 400 : 500, { error: error.message === 'Invalid JSON' ? error.message : 'Something went wrong.' }); }
+}
+
+function createServer() { return http.createServer(handler); }
+if (require.main === module) createServer().listen(PORT, () => console.log(`LoveLedger running at http://localhost:${PORT}`));
+module.exports = { createServer, handler, passwordHash, passwordMatches, readStore, DATA_FILE };

@@ -8,6 +8,7 @@
 - Audit date: 2026-12-19
 - Implementation status: Phase 1 documentation committed and pushed; no architecture changes made yet
 - Initial commit: `217d82e` (`docs: add LoveLedger audit and development roadmap`)
+- Modules 2–3 implementation: local feature work complete; commit pending
 
 ## Phase 1 audit
 
@@ -77,6 +78,8 @@ Recommended production foundations:
 - Server-side AI provider adapter with retrieval from authorized structured records; no API keys in the browser.
 - Capacitor only after the stable web product is live, consistent with the workflow instructions.
 
+For the current implementation environment, Python was unavailable, so Modules 2–3 use a dependency-light Node.js HTTP server with the same API/security boundaries. This is a temporary runtime adaptation, not the final preferred FastAPI deployment choice.
+
 ## Ordered implementation plan
 
 Each day/module is a separate feature branch. The module must be implemented, tested, documented, and reviewed before the next module begins.
@@ -84,8 +87,8 @@ Each day/module is a separate feature branch. The module must be implemented, te
 | Order | Module | Main deliverables | Exit criteria |
 | --- | --- | --- | --- |
 | 1 | Audit and foundation | Monorepo structure, local development, `.env.example`, database baseline, security conventions | App starts locally; docs and checks pass |
-| 2 | Authentication | Registration, login, logout, refresh, verification/reset extension points, protected API | Passwords hashed; cross-user access tests pass |
-| 3 | Onboarding/dashboard | Relationship profile, girlfriend details, personalized dashboard, days-together calculation | Profile is persisted and rendered for the authenticated user |
+| 2 | Authentication | Registration, login, logout, session cookie, protected API, password validation | **Complete locally** — PBKDF2 hashing, hashed sessions, duplicate-email and authorization tests pass |
+| 3 | Onboarding/dashboard | Relationship profile, girlfriend details, personalized dashboard, days-together calculation | **Complete locally** — profile persistence and personalized dashboard tests pass |
 | 4 | Her Diary | Categorized CRUD entries, search, private/shared flags, dates and reminders | Ownership and visibility tests pass |
 | 5 | Family, memories, dates | Timeline, important dates, family events, date CRUD | Records persist and remain user-isolated |
 | 6 | Calendar/reminders | Recurrence, timezone-aware next occurrence, reminder preferences, in-app history | Duplicate-prevention and recurrence tests pass |

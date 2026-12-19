@@ -1,66 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Slap The Drama 💢</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <div class="spark spark-one">✦</div><div class="spark spark-two">♡</div>
-  <main class="app">
-    <div class="topline"><span class="pill">💗 FEELINGS DEPARTMENT</span><span class="tiny">100% virtual · 0% actual violence</span></div>
-    <header>
-      <div class="eyebrow">ATTENTION, BOYFRIEND 🚨</div>
-      <h1>SLAP THE <span>DRAMA.</span></h1>
-      <p class="subtitle">I'm angry. You're on thin ice. Tap the virtual slap and then prepare a REAL apology. 😤</p>
-    </header>
-
-    <section class="slap-card">
-      <div class="card-label">ANGER LEVEL <span id="angerLabel">MAXIMUM 😡</span></div>
-      <div class="emoji-stage" id="emojiStage" aria-live="polite">
-        <div class="impact" id="impact">POW!</div>
-        <button class="slap-emoji" id="slapButton" aria-label="Give a virtual slap">👋</button>
-        <div class="face">😡</div>
-        <div class="stage-caption" id="stageCaption">Tap the hand. Release the drama.</div>
-      </div>
-      <div class="slap-count">VIRTUAL SLAPS DELIVERED: <strong id="count">0</strong></div>
-      <button class="primary-btn" id="slapNow">👋 SLAP! (VIRTUALLY)</button>
-      <p class="microcopy">No humans were harmed. Only his imaginary ego. 💅</p>
-    </section>
-
-    <section class="message-card">
-      <div class="section-icon">💢</div>
-      <div>
-        <p class="mini-heading">OFFICIAL ANGRY MESSAGE</p>
-        <h2>Dear Boyfriend,</h2>
-        <p class="angry-message">Congratulations! 🏆 You've managed to make your favourite girl ANGRY. I am not accepting “it's not a big deal,” “calm down,” or a single dry “sorry.” I deserve honesty, effort, and an apology that actually means something. Think carefully. Choose your next words wisely. 😤💗</p>
-        <p class="signature">— Your very cute, currently furious girlfriend 💋</p>
-      </div>
-    </section>
-
-    <section class="apology-card">
-      <div class="apology-header"><span>💌</span><div><p class="mini-heading">THE APOLOGY CORNER</p><h2>Okay, your turn.</h2></div></div>
-      <p class="subtitle small">Write an apology with actual accountability. “Sorry you got upset” does NOT count, sir. 🙄</p>
-      <label for="apologyName">Boyfriend's name (optional)</label>
-      <input id="apologyName" type="text" placeholder="Your name, troublemaker..." maxlength="60" />
-      <label for="apologyText">Your apology letter</label>
-      <textarea id="apologyText" rows="6" placeholder="I'm sorry for... I understand that... Next time, I will..."></textarea>
-      <div class="button-row">
-        <button class="primary-btn" id="previewBtn">💌 Read my apology</button>
-        <button class="secondary-btn" id="copyBtn">📋 Copy letter</button>
-      </div>
-      <div class="preview" id="preview" hidden></div>
-      <p class="microcopy">This page doesn't send messages automatically. Use the buttons below to open your email or WhatsApp with your letter prepared.</p>
-      <div class="button-row contact-row">
-        <a class="contact-btn whatsapp" id="whatsappLink" href="https://wa.me/918620050503" target="_blank" rel="noopener">💚 Send via WhatsApp</a>
-        <a class="contact-btn email" id="emailLink" href="mailto:anjalipatalbansi637@gmail.com">💌 Send via Email</a>
-      </div>
-    </section>
-
-    <footer>MADE WITH LOVE, SASS & A LITTLE BIT OF RAGE 💗💢<br/><span>Take a breath, drink some water, and communicate when you're ready.</span></footer>
-  </main>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js"></script>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LoveLedger · Your little love headquarters</title><link rel="stylesheet" href="/style.css"></head><body>
+<main class="shell">
+<section id="authView" class="auth-layout"><div class="brand-copy"><span class="eyebrow">LOVELEDGER · PRIVATE BY DESIGN</span><h1>Remember her.<br><em>Understand her.</em></h1><p>A calm little headquarters for the details, dates, gestures, and promises that make a relationship feel cared for.</p><div class="trust-row"><span>🔒 Your account</span><span>💗 Thoughtful reminders</span></div></div><div class="auth-card"><div class="brand-mark">♡</div><h2 id="authTitle">Welcome back</h2><p id="authSubtitle">Log in to your love headquarters.</p><form id="authForm"><label>Email<input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="authPassword" type="password" minlength="8" autocomplete="current-password" required placeholder="8+ characters"></label><button class="button primary" type="submit" id="authSubmit">Log in</button></form><button class="text-button" id="authToggle">New here? Create an account</button><p class="form-message" id="authMessage" role="alert"></p></div></section>
+<section id="onboardingView" class="center-view" hidden><div class="onboarding-card"><span class="eyebrow">ONE LITTLE QUESTION BEFORE WE BEGIN</span><h1>What's her name? 💗</h1><p>We’ll use it to make your private LoveLedger feel like yours. You can edit these details anytime.</p><form id="onboardingForm"><label>Her name<input id="girlfriendName" maxlength="80" required placeholder="Her name"></label><label>Nickname <span>(optional)</span><input id="nickname" maxlength="80" placeholder="A sweet nickname"></label><div class="two-col"><label>Relationship anniversary <span>(optional)</span><input id="anniversary" type="date"></label><label>Favourite colour <span>(optional)</span><input id="favoriteColor" maxlength="40" placeholder="Lavender"></label></div><button class="button primary" type="submit">Open my LoveLedger →</button></form><p class="form-message" id="onboardingMessage" role="alert"></p></div></section>
+<section id="appView" hidden><header class="topbar"><div><span class="eyebrow">YOUR LITTLE LOVE HEADQUARTERS</span><h1 id="dashboardTitle">LoveLedger</h1></div><button class="button ghost" id="logoutButton">Log out</button></header><div class="dashboard-grid"><div class="main-column"><section class="hero-card"><div><span class="eyebrow">TODAY'S GENTLE NUDGE</span><h2 id="nextAction">One thoughtful detail can change the whole day.</h2><p id="tip">Small, thoughtful consistency is more romantic than one grand gesture.</p></div><div class="hero-heart">♥</div></section><div class="stats-grid"><article class="stat-card"><span>Days together</span><strong id="daysTogether">—</strong><small>and counting</small></article><article class="stat-card"><span>Next special day</span><strong id="birthdayCountdown">—</strong><small>we’ll keep track</small></article><article class="stat-card"><span>Memories saved</span><strong id="memoryCount">0</strong><small>little moments matter</small></article></div><section class="module-card"><div class="section-heading"><div><span class="eyebrow">START WITH THE DETAILS</span><h2>Everything about her</h2></div><span class="section-icon">✎</span></div><p>Her preferences, dreams, important people, and the things she casually mentions but deserves to have remembered.</p><button class="button secondary" disabled>Diary module · coming next</button></section><section class="module-card apology-preview"><div class="section-heading"><div><span class="eyebrow">PRESERVED FROM ANGRY GIRLFRIEND</span><h2>The Apology Department 💢</h2></div><span class="section-icon">💌</span></div><p>The virtual slap and accountability-focused apology experience will move here in Module 8, with her name and sharing details safely configured per account.</p><button class="button secondary" disabled>Apology module · next phase</button></section></div><aside class="side-panel"><section class="profile-card"><span class="eyebrow">YOUR PROFILE</span><div class="avatar">♥</div><h2 id="profileName">—</h2><p id="profileEmail">—</p><button class="button ghost" disabled>Edit details · Module 3 follow-up</button></section><section class="quote-card"><span>“</span><p>Love is often just remembering the small things when nobody is watching.</p></section></aside></div></section>
+</main><div class="toast" id="toast" role="status"></div><script src="/script.js"></script></body></html>

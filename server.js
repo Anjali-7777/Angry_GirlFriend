@@ -97,6 +97,19 @@ function nextBirthday(date) {
   if (next.getTime() < Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())) next.setUTCFullYear(next.getUTCFullYear() + 1);
   return Math.ceil((next - new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))) / 86400000);
 }
+const DIARY_CATEGORIES = new Set(['personal', 'dreams', 'likes', 'family', 'career', 'memory']);
+const DIARY_VISIBILITY = new Set(['private', 'shared']);
+function cleanDiary(entry) {
+  return { id: entry.id, category: entry.category, title: entry.title, value: entry.value, entryDate: entry.entryDate || null, reminderDate: entry.reminderDate || null, visibility: entry.visibility, createdAt: entry.createdAt, updatedAt: entry.updatedAt };
+}
+function validateDiary(body) {
+  const category = text(body.category, 20); const title = text(body.title, 120); const value = text(body.value, 2000);
+  if (!DIARY_CATEGORIES.has(category)) return { error: 'Choose a valid diary category.' };
+  if (!title || !value) return { error: 'A diary entry needs a title and some details.' };
+  const visibility = text(body.visibility, 10) || 'private';
+  if (!DIARY_VISIBILITY.has(visibility)) return { error: 'Choose private or shared visibility.' };
+  return { entry: { category, title, value, entryDate: text(body.entryDate, 10) || null, reminderDate: text(body.reminderDate, 10) || null, visibility } };
+}
 
 async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -141,11 +154,31 @@ async function handler(req, res) {
       user.profile = { girlfriendName, nickname: text(body.nickname, 80), anniversary: text(body.anniversary, 10), favoriteColor: text(body.favoriteColor, 40), updatedAt: now() };
       writeStore(store); return send(res, 200, { user: cleanUser(user) });
     }
+    if (url.pathname === '/api/diary' && req.method === 'GET') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' });
+      const query = text(url.searchParams.get('q') || '', 120).toLowerCase();
+      const category = text(url.searchParams.get('category') || '', 20);
+      const entries = (user.diary || []).filter(entry => (!category || entry.category === category) && (!query || `${entry.title} ${entry.value}`.toLowerCase().includes(query))).map(cleanDiary).sort((a, b) => (b.entryDate || b.createdAt).localeCompare(a.entryDate || a.createdAt));
+      return send(res, 200, { entries });
+    }
+    if (url.pathname === '/api/diary' && req.method === 'POST') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' });
+      const body = await readBody(req); const validation = validateDiary(body); if (validation.error) return send(res, 400, { error: validation.error });
+      const entry = { id: id(), ...validation.entry, createdAt: now(), updatedAt: now() }; user.diary = user.diary || []; user.diary.push(entry); writeStore(store); return send(res, 201, { entry: cleanDiary(entry) });
+    }
+    const diaryMatch = url.pathname.match(/^\/api\/diary\/([^/]+)$/);
+    if (diaryMatch && ['PUT', 'DELETE'].includes(req.method)) {
+      if (!user) return send(res, 401, { error: 'Authentication required.' });
+      const entries = user.diary || []; const index = entries.findIndex(entry => entry.id === diaryMatch[1]); if (index < 0) return send(res, 404, { error: 'Diary entry not found.' });
+      if (req.method === 'DELETE') { entries.splice(index, 1); user.diary = entries; writeStore(store); return send(res, 200, { ok: true }); }
+      const body = await readBody(req); const validation = validateDiary(body); if (validation.error) return send(res, 400, { error: validation.error });
+      entries[index] = { ...entries[index], ...validation.entry, updatedAt: now() }; writeStore(store); return send(res, 200, { entry: cleanDiary(entries[index]) });
+    }
     if (req.method === 'GET' && url.pathname === '/api/dashboard') {
       if (!user) return send(res, 401, { error: 'Authentication required.' });
       const profile = user.profile;
       if (!profile) return send(res, 200, { needsOnboarding: true });
-      return send(res, 200, { needsOnboarding: false, user: cleanUser(user), stats: { daysTogether: daysTogether(profile.anniversary), birthdayCountdown: null, memories: 0, wishlist: 0 }, tip: 'Small, thoughtful consistency is more romantic than one grand gesture.', nextAction: `Add one detail about ${profile.girlfriendName} that you never want to forget.` });
+      return send(res, 200, { needsOnboarding: false, user: cleanUser(user), stats: { daysTogether: daysTogether(profile.anniversary), birthdayCountdown: null, memories: (user.diary || []).filter(entry => entry.category === 'memory').length, wishlist: 0 }, tip: 'Small, thoughtful consistency is more romantic than one grand gesture.', nextAction: `Add one detail about ${profile.girlfriendName} that you never want to forget.` });
     }
     return send(res, 404, { error: 'Not found.' });
   } catch (error) { return send(res, error.message === 'Invalid JSON' ? 400 : 500, { error: error.message === 'Invalid JSON' ? error.message : 'Something went wrong.' }); }

@@ -33,3 +33,17 @@ test('logs in, protects onboarding, persists profile, and returns dashboard', as
   assert.equal((await request('POST', '/api/auth/logout', null, cookie)).status, 200);
   assert.equal((await request('GET', '/api/dashboard', null, cookie)).status, 401);
 });
+test('diary CRUD is authenticated, searchable, and user-owned', async () => {
+  await request('POST', '/api/auth/register', { email: 'diary@example.com', password: 'correct horse battery staple' });
+  const login = await request('POST', '/api/auth/login', { email: 'diary@example.com', password: 'correct horse battery staple' });
+  const cookie = login.cookie.split(';')[0];
+  const unauthenticated = await request('POST', '/api/diary', { category: 'personal', title: 'Food', value: 'Pasta' });
+  assert.equal(unauthenticated.status, 401);
+  const created = await request('POST', '/api/diary', { category: 'likes', title: 'Favourite flower', value: 'Lavender', visibility: 'private', entryDate: '2026-12-19' }, cookie);
+  assert.equal(created.status, 201); const entryId = created.body.entry.id;
+  const found = await request('GET', '/api/diary?q=lavender&category=likes', null, cookie);
+  assert.equal(found.body.entries.length, 1); assert.equal(found.body.entries[0].id, entryId); assert.equal(found.body.entries[0].visibility, 'private');
+  assert.equal((await request('PUT', `/api/diary/${entryId}`, { category: 'dreams', title: 'Dream destination', value: 'Kyoto', visibility: 'shared' }, cookie)).status, 200);
+  assert.equal((await request('DELETE', `/api/diary/${entryId}`, null, cookie)).status, 200);
+  assert.equal((await request('GET', '/api/diary', null, cookie)).body.entries.length, 0);
+});

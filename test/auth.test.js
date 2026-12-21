@@ -59,3 +59,18 @@ test('important dates and memories persist with validation and ownership', async
   assert.equal((await request('GET', '/api/memories', null, cookie)).body.memories[0].title, 'First date');
   assert.equal((await request('DELETE', `/api/memories/${memory.body.memory.id}`, null, cookie)).status, 200);
 });
+test('reminders, wishlist, and apology department persist per account', async () => {
+  await request('POST', '/api/auth/register', { email: 'modules@example.com', password: 'correct horse battery staple' });
+  const login = await request('POST', '/api/auth/login', { email: 'modules@example.com', password: 'correct horse battery staple' });
+  const cookie = login.cookie.split(';')[0];
+  assert.equal((await request('POST', '/api/reminders', { title: 'Order flowers', reminderDate: '2027-04-19', notes: 'Lavender bouquet' }, cookie)).status, 201);
+  const wish = await request('POST', '/api/wishlist', { productName: 'Lavender set', category: 'skincare', priority: 'high', surpriseMode: true }, cookie);
+  assert.equal(wish.status, 201); assert.equal(wish.body.item.surpriseMode, true);
+  assert.equal((await request('POST', '/api/wishlist', { productName: '', category: 'other' }, cookie)).status, 400);
+  assert.equal((await request('POST', '/api/apology/slap', {}, cookie)).body.virtualSlaps, 1);
+  const apology = await request('POST', '/api/apologies', { title: 'I should have listened', text: 'I am sorry for dismissing your feelings.', action: 'I will listen before defending myself.', followUpDate: '2027-01-05' }, cookie);
+  assert.equal(apology.status, 201);
+  const summary = await request('GET', '/api/apology/summary', null, cookie);
+  assert.equal(summary.body.virtualSlaps, 1); assert.equal(summary.body.apologies.length, 1);
+  assert.equal((await request('DELETE', `/api/wishlist/${wish.body.item.id}`, null, cookie)).status, 200);
+});

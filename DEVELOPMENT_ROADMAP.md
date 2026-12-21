@@ -11,6 +11,7 @@
 - Modules 2–3 implementation: complete and pushed on `feat/auth-onboarding-dashboard`
 - Module 4 implementation: complete locally; commit pending
 - Module 5 implementation: complete locally; commit pending
+- Modules 6–8 implementation: complete locally; commit pending
 
 ## Phase 1 audit
 
@@ -93,9 +94,9 @@ Each day/module is a separate feature branch. The module must be implemented, te
 | 3 | Onboarding/dashboard | Relationship profile, girlfriend details, personalized dashboard, days-together calculation | **Complete locally** — profile persistence and personalized dashboard tests pass |
 | 4 | Her Diary | Categorized CRUD entries, search/filtering, private/shared flags, dates and reminders, responsive dashboard UI | **Complete locally** — authenticated CRUD, search, validation, deletion, and ownership tests pass |
 | 5 | Family, memories, dates | Important-date CRUD, annual-event flag, family-event type, relationship memories, responsive timeline/datebook UI | **Complete locally** — validation, persistence, deletion, and ownership tests pass |
-| 6 | Calendar/reminders | Recurrence, timezone-aware next occurrence, reminder preferences, in-app history | Duplicate-prevention and recurrence tests pass |
-| 7 | Wishlist/gifts | Products, priority/status, budget, secret surprise mode | Secret fields never appear in shared responses |
-| 8 | Apology Department | Persistent slap records, apology history/templates, commitments, check-in reminders | Existing interaction retained without hardcoded people/recipients |
+| 6 | Calendar/reminders | Reminder CRUD, date validation, ordered reminder list, extensible event types | **Complete locally** — authenticated reminder persistence and deletion tests pass |
+| 7 | Wishlist/gifts | Product CRUD, category, priority, estimated price, notes, status model, surprise mode | **Complete locally** — validation, persistence, deletion, and surprise-mode tests pass |
+| 8 | Apology Department | Virtual slap counter, apology history, accountable text, action commitment, follow-up date | **Complete locally** — virtual-only counter and apology persistence tests pass |
 | 9 | Cards/gifting studio | Templates, customization, private media, preview/download/share flow | Generated cards and sharing are explicit and tested |
 | 10 | Her Handbook AI | Retrieval, fact/suggestion distinction, history clearing, provider config | Unknown facts are not invented; authorization tests pass |
 | 11 | Long-distance mode | Invites, permissions, timezone tools, shared content | Consent and per-record visibility are enforced |

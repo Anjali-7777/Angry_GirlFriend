@@ -110,6 +110,21 @@ function validateDiary(body) {
   if (!DIARY_VISIBILITY.has(visibility)) return { error: 'Choose private or shared visibility.' };
   return { entry: { category, title, value, entryDate: text(body.entryDate, 10) || null, reminderDate: text(body.reminderDate, 10) || null, visibility } };
 }
+const DATE_TYPES = new Set(['birthday', 'anniversary', 'first-meeting', 'first-date', 'family', 'exam', 'custom']);
+function validDate(value) { return !value || /^\d{4}-\d{2}-\d{2}$/.test(value); }
+function cleanDateEvent(event) { return { id: event.id, title: event.title, eventDate: event.eventDate, type: event.type, repeatsAnnually: event.repeatsAnnually, notes: event.notes, createdAt: event.createdAt, updatedAt: event.updatedAt }; }
+function validateDateEvent(body) {
+  const title = text(body.title, 120); const eventDate = text(body.eventDate, 10); const type = text(body.type, 20) || 'custom';
+  if (!title || !validDate(eventDate)) return { error: 'A date needs a title and a valid date.' };
+  if (!DATE_TYPES.has(type)) return { error: 'Choose a valid important-date type.' };
+  return { event: { title, eventDate, type, repeatsAnnually: Boolean(body.repeatsAnnually), notes: text(body.notes, 1000) } };
+}
+function cleanMemory(memory) { return { id: memory.id, title: memory.title, story: memory.story, memoryDate: memory.memoryDate || null, createdAt: memory.createdAt, updatedAt: memory.updatedAt }; }
+function validateMemory(body) {
+  const title = text(body.title, 120); const story = text(body.story, 3000); const memoryDate = text(body.memoryDate, 10);
+  if (!title || !story || !validDate(memoryDate)) return { error: 'A memory needs a title, story, and valid date if provided.' };
+  return { memory: { title, story, memoryDate: memoryDate || null } };
+}
 
 async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -174,11 +189,37 @@ async function handler(req, res) {
       const body = await readBody(req); const validation = validateDiary(body); if (validation.error) return send(res, 400, { error: validation.error });
       entries[index] = { ...entries[index], ...validation.entry, updatedAt: now() }; writeStore(store); return send(res, 200, { entry: cleanDiary(entries[index]) });
     }
+    if (url.pathname === '/api/important-dates' && req.method === 'GET') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' });
+      return send(res, 200, { events: (user.importantDates || []).map(cleanDateEvent).sort((a, b) => a.eventDate.localeCompare(b.eventDate)) });
+    }
+    if (url.pathname === '/api/important-dates' && req.method === 'POST') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' });
+      const validation = validateDateEvent(await readBody(req)); if (validation.error) return send(res, 400, { error: validation.error });
+      const event = { id: id(), ...validation.event, createdAt: now(), updatedAt: now() }; user.importantDates = user.importantDates || []; user.importantDates.push(event); writeStore(store); return send(res, 201, { event: cleanDateEvent(event) });
+    }
+    const dateMatch = url.pathname.match(/^\/api\/important-dates\/([^/]+)$/);
+    if (dateMatch && ['PUT', 'DELETE'].includes(req.method)) {
+      if (!user) return send(res, 401, { error: 'Authentication required.' }); const events = user.importantDates || []; const index = events.findIndex(event => event.id === dateMatch[1]); if (index < 0) return send(res, 404, { error: 'Important date not found.' });
+      if (req.method === 'DELETE') { events.splice(index, 1); writeStore(store); return send(res, 200, { ok: true }); }
+      const validation = validateDateEvent(await readBody(req)); if (validation.error) return send(res, 400, { error: validation.error }); events[index] = { ...events[index], ...validation.event, updatedAt: now() }; writeStore(store); return send(res, 200, { event: cleanDateEvent(events[index]) });
+    }
+    if (url.pathname === '/api/memories' && req.method === 'GET') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' }); return send(res, 200, { memories: (user.memories || []).map(cleanMemory).sort((a, b) => (b.memoryDate || b.createdAt).localeCompare(a.memoryDate || a.createdAt)) });
+    }
+    if (url.pathname === '/api/memories' && req.method === 'POST') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' }); const validation = validateMemory(await readBody(req)); if (validation.error) return send(res, 400, { error: validation.error });
+      const memory = { id: id(), ...validation.memory, createdAt: now(), updatedAt: now() }; user.memories = user.memories || []; user.memories.push(memory); writeStore(store); return send(res, 201, { memory: cleanMemory(memory) });
+    }
+    const memoryMatch = url.pathname.match(/^\/api\/memories\/([^/]+)$/);
+    if (memoryMatch && req.method === 'DELETE') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' }); const memories = user.memories || []; const index = memories.findIndex(memory => memory.id === memoryMatch[1]); if (index < 0) return send(res, 404, { error: 'Memory not found.' }); memories.splice(index, 1); writeStore(store); return send(res, 200, { ok: true });
+    }
     if (req.method === 'GET' && url.pathname === '/api/dashboard') {
       if (!user) return send(res, 401, { error: 'Authentication required.' });
       const profile = user.profile;
       if (!profile) return send(res, 200, { needsOnboarding: true });
-      return send(res, 200, { needsOnboarding: false, user: cleanUser(user), stats: { daysTogether: daysTogether(profile.anniversary), birthdayCountdown: null, memories: (user.diary || []).filter(entry => entry.category === 'memory').length, wishlist: 0 }, tip: 'Small, thoughtful consistency is more romantic than one grand gesture.', nextAction: `Add one detail about ${profile.girlfriendName} that you never want to forget.` });
+      return send(res, 200, { needsOnboarding: false, user: cleanUser(user), stats: { daysTogether: daysTogether(profile.anniversary), birthdayCountdown: null, memories: (user.memories || []).length, wishlist: 0 }, tip: 'Small, thoughtful consistency is more romantic than one grand gesture.', nextAction: `Add one detail about ${profile.girlfriendName} that you never want to forget.` });
     }
     return send(res, 404, { error: 'Not found.' });
   } catch (error) { return send(res, error.message === 'Invalid JSON' ? 400 : 500, { error: error.message === 'Invalid JSON' ? error.message : 'Something went wrong.' }); }

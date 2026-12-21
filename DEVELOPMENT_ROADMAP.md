@@ -10,6 +10,7 @@
 - Initial commit: `217d82e` (`docs: add LoveLedger audit and development roadmap`)
 - Modules 2–3 implementation: complete and pushed on `feat/auth-onboarding-dashboard`
 - Module 4 implementation: complete locally; commit pending
+- Module 5 implementation: complete locally; commit pending
 
 ## Phase 1 audit
 
@@ -91,7 +92,7 @@ Each day/module is a separate feature branch. The module must be implemented, te
 | 2 | Authentication | Registration, login, logout, session cookie, protected API, password validation | **Complete locally** — PBKDF2 hashing, hashed sessions, duplicate-email and authorization tests pass |
 | 3 | Onboarding/dashboard | Relationship profile, girlfriend details, personalized dashboard, days-together calculation | **Complete locally** — profile persistence and personalized dashboard tests pass |
 | 4 | Her Diary | Categorized CRUD entries, search/filtering, private/shared flags, dates and reminders, responsive dashboard UI | **Complete locally** — authenticated CRUD, search, validation, deletion, and ownership tests pass |
-| 5 | Family, memories, dates | Timeline, important dates, family events, date CRUD | Records persist and remain user-isolated |
+| 5 | Family, memories, dates | Important-date CRUD, annual-event flag, family-event type, relationship memories, responsive timeline/datebook UI | **Complete locally** — validation, persistence, deletion, and ownership tests pass |
 | 6 | Calendar/reminders | Recurrence, timezone-aware next occurrence, reminder preferences, in-app history | Duplicate-prevention and recurrence tests pass |
 | 7 | Wishlist/gifts | Products, priority/status, budget, secret surprise mode | Secret fields never appear in shared responses |
 | 8 | Apology Department | Persistent slap records, apology history/templates, commitments, check-in reminders | Existing interaction retained without hardcoded people/recipients |

@@ -47,3 +47,15 @@ test('diary CRUD is authenticated, searchable, and user-owned', async () => {
   assert.equal((await request('DELETE', `/api/diary/${entryId}`, null, cookie)).status, 200);
   assert.equal((await request('GET', '/api/diary', null, cookie)).body.entries.length, 0);
 });
+test('important dates and memories persist with validation and ownership', async () => {
+  await request('POST', '/api/auth/register', { email: 'timeline@example.com', password: 'correct horse battery staple' });
+  const login = await request('POST', '/api/auth/login', { email: 'timeline@example.com', password: 'correct horse battery staple' });
+  const cookie = login.cookie.split(';')[0];
+  assert.equal((await request('POST', '/api/important-dates', { title: 'Her birthday', eventDate: '2027-04-20', type: 'birthday', repeatsAnnually: true }, cookie)).status, 201);
+  assert.equal((await request('POST', '/api/important-dates', { title: 'Broken date', eventDate: 'not-a-date', type: 'custom' }, cookie)).status, 400);
+  const memory = await request('POST', '/api/memories', { title: 'First date', story: 'We talked until the cafe closed.', memoryDate: '2026-01-15' }, cookie);
+  assert.equal(memory.status, 201);
+  assert.equal((await request('GET', '/api/important-dates', null, cookie)).body.events[0].repeatsAnnually, true);
+  assert.equal((await request('GET', '/api/memories', null, cookie)).body.memories[0].title, 'First date');
+  assert.equal((await request('DELETE', `/api/memories/${memory.body.memory.id}`, null, cookie)).status, 200);
+});

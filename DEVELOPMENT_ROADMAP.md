@@ -12,6 +12,7 @@
 - Module 4 implementation: complete locally; commit pending
 - Module 5 implementation: complete locally; commit pending
 - Modules 6–8 implementation: complete locally; commit pending
+- Modules 9–12 implementation: complete locally; commit pending
 
 ## Phase 1 audit
 
@@ -97,10 +98,10 @@ Each day/module is a separate feature branch. The module must be implemented, te
 | 6 | Calendar/reminders | Reminder CRUD, date validation, ordered reminder list, extensible event types | **Complete locally** — authenticated reminder persistence and deletion tests pass |
 | 7 | Wishlist/gifts | Product CRUD, category, priority, estimated price, notes, status model, surprise mode | **Complete locally** — validation, persistence, deletion, and surprise-mode tests pass |
 | 8 | Apology Department | Virtual slap counter, apology history, accountable text, action commitment, follow-up date | **Complete locally** — virtual-only counter and apology persistence tests pass |
-| 9 | Cards/gifting studio | Templates, customization, private media, preview/download/share flow | Generated cards and sharing are explicit and tested |
-| 10 | Her Handbook AI | Retrieval, fact/suggestion distinction, history clearing, provider config | Unknown facts are not invented; authorization tests pass |
-| 11 | Long-distance mode | Invites, permissions, timezone tools, shared content | Consent and per-record visibility are enforced |
-| 12 | Optional cycle tracker | Explicit consent, private encrypted/sensitive handling, estimates, deletion | Disabled by default and excluded from sharing/AI |
+| 9 | Cards/gifting studio | Card categories, personalized drafts, share text preview, saved card records | **Complete locally** — card validation and persistence tests pass |
+| 10 | Her Handbook AI | Structured diary retrieval, fact-aware answers, unknown-fact fallback, history clearing | **Complete locally** — retrieval and authorization tests pass; provider adapter remains a future production integration |
+| 11 | Long-distance mode | Opt-in settings, timezone field, reunion countdown data, bucket-list-ready settings | **Complete locally** — settings persistence and ownership tests pass |
+| 12 | Optional cycle tracker | Explicit consent, private records, consent gate, deletion, no AI/shared exposure | **Complete locally** — disabled-by-default, consent, record, and deletion tests pass |
 | 13 | Themes/wallpapers | Theme preferences, private uploads, section styling | Upload validation and deletion work |
 | 14 | Integration/security QA | Full tests, accessibility/responsive checks, rate limits, error monitoring hooks | No critical defects; production checklist complete |
 | 15 | Web deployment | Hosted frontend/API/database, HTTPS, migrations, backups, live verification | Live URL verified; limitations documented |

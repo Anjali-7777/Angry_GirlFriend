@@ -74,3 +74,20 @@ test('reminders, wishlist, and apology department persist per account', async ()
   assert.equal(summary.body.virtualSlaps, 1); assert.equal(summary.body.apologies.length, 1);
   assert.equal((await request('DELETE', `/api/wishlist/${wish.body.item.id}`, null, cookie)).status, 200);
 });
+test('cards, AI retrieval, long-distance settings, and private cycle consent work', async () => {
+  await request('POST', '/api/auth/register', { email: 'advanced@example.com', password: 'correct horse battery staple' });
+  const login = await request('POST', '/api/auth/login', { email: 'advanced@example.com', password: 'correct horse battery staple' });
+  const cookie = login.cookie.split(';')[0];
+  await request('POST', '/api/diary', { category: 'likes', title: 'Favourite flower', value: 'Lavender' }, cookie);
+  const card = await request('POST', '/api/cards', { category: 'birthday', recipientName: 'Mira', senderName: 'Sam', message: 'You make ordinary days beautiful.' }, cookie);
+  assert.equal(card.status, 201); assert.match(card.body.shareText, /Mira/);
+  const ai = await request('POST', '/api/assistant/ask', { question: 'What is her favourite flower?' }, cookie);
+  assert.equal(ai.status, 200); assert.match(ai.body.answer, /Lavender/); assert.ok(ai.body.factsUsed.length >= 1);
+  assert.equal((await request('PUT', '/api/long-distance', { enabled: true, partnerTimeZone: 'Asia/Calcutta', countdownTitle: 'Reunion', countdownDate: '2027-02-14' }, cookie)).status, 200);
+  assert.equal((await request('GET', '/api/long-distance', null, cookie)).body.settings.enabled, true);
+  assert.equal((await request('POST', '/api/cycle-tracker/cycles', { startDate: '2027-01-01' }, cookie)).status, 403);
+  assert.equal((await request('POST', '/api/cycle-tracker/consent', { consent: true }, cookie)).status, 200);
+  assert.equal((await request('POST', '/api/cycle-tracker/cycles', { startDate: '2027-01-01', cycleLength: 28, duration: 5 }, cookie)).status, 201);
+  assert.equal((await request('DELETE', '/api/cycle-tracker', null, cookie)).status, 200);
+  assert.equal((await request('GET', '/api/cycle-tracker', null, cookie)).body.enabled, false);
+});

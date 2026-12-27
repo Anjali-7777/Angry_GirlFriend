@@ -135,6 +135,8 @@ function cleanApology(item) { return { id:item.id, title:item.title, text:item.t
 function cleanCard(card) { return { id:card.id, category:card.category, template:card.template, recipientName:card.recipientName, senderName:card.senderName, message:card.message, accent:card.accent, createdAt:card.createdAt }; }
 const CARD_CATEGORIES=new Set(['birthday','anniversary','apology','everyday']);
 function validateCard(body){const category=text(body.category,20)||'everyday',messageValue=text(body.message,3000),recipientName=text(body.recipientName,80);if(!CARD_CATEGORIES.has(category)||!messageValue||!recipientName)return {error:'Choose a card category, recipient name, and message.'};return {card:{category,template:text(body.template,40)||'classic',recipientName,senderName:text(body.senderName,80),message:messageValue,accent:text(body.accent,20)||'rose'}};}
+const THEMES=new Set(['soft-pink','lavender','midnight','cream','cherry','rose-gold','dark-romantic','pastel']);
+function cleanTheme(theme){return {theme:theme.theme,accent:theme.accent,blur:theme.blur,opacity:theme.opacity,updatedAt:theme.updatedAt};}
 
 async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -143,7 +145,7 @@ async function handler(req, res) {
   try {
     if (req.method === 'GET' && url.pathname === '/') return sendFile(res, 'index.html', 'text/html; charset=utf-8');
     if (req.method === 'GET' && url.pathname === '/style.css') return sendFile(res, 'style.css', 'text/css; charset=utf-8');
-    if (req.method === 'GET' && url.pathname === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(`${fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8')}\n${fs.readFileSync(path.join(ROOT, 'modules.js'), 'utf8')}\n${fs.readFileSync(path.join(ROOT, 'advanced.js'), 'utf8')}`); }
+    if (req.method === 'GET' && url.pathname === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(`${fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8')}\n${fs.readFileSync(path.join(ROOT, 'modules.js'), 'utf8')}\n${fs.readFileSync(path.join(ROOT, 'advanced.js'), 'utf8')}\n${fs.readFileSync(path.join(ROOT, 'finishing.js'), 'utf8')}`); }
     if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, service: 'loveledger' });
     if (req.method === 'POST' && url.pathname === '/api/auth/register') {
       const body = await readBody(req);
@@ -247,6 +249,8 @@ async function handler(req, res) {
     if(url.pathname==='/api/cycle-tracker/consent'&&req.method==='POST'){if(!user)return send(res,401,{error:'Authentication required.'});const body=await readBody(req);if(body.consent!==true){user.cycleTracker=null;writeStore(store);return send(res,200,{enabled:false});}user.cycleTracker={consent:true,consentAt:now(),cycles:user.cycleTracker?.cycles||[]};writeStore(store);return send(res,200,{enabled:true,consentAt:user.cycleTracker.consentAt});}
     if(url.pathname==='/api/cycle-tracker/cycles'&&req.method==='POST'){if(!user)return send(res,401,{error:'Authentication required.'});if(!user.cycleTracker?.consent)return send(res,403,{error:'Explicit consent is required before recording cycle data.'});const body=await readBody(req);const startDate=text(body.startDate,10);if(!validDate(startDate))return send(res,400,{error:'Enter a valid start date.'});const cycle={id:id(),startDate,cycleLength:Number(body.cycleLength)||28,duration:Number(body.duration)||5,symptoms:text(body.symptoms,500),notes:text(body.notes,1000),createdAt:now()};user.cycleTracker.cycles=user.cycleTracker.cycles||[];user.cycleTracker.cycles.push(cycle);writeStore(store);return send(res,201,{cycle});}
     if(url.pathname==='/api/cycle-tracker'&&req.method==='DELETE'){if(!user)return send(res,401,{error:'Authentication required.'});user.cycleTracker=null;writeStore(store);return send(res,200,{ok:true});}
+    if(url.pathname==='/api/theme'&&req.method==='GET'){if(!user)return send(res,401,{error:'Authentication required.'});return send(res,200,{theme:cleanTheme(user.theme||{theme:'soft-pink',accent:'#f25b8b',blur:12,opacity:.9,updatedAt:null})});}
+    if(url.pathname==='/api/theme'&&req.method==='PUT'){if(!user)return send(res,401,{error:'Authentication required.'});const body=await readBody(req);const selected=text(body.theme,30)||'soft-pink';if(!THEMES.has(selected))return send(res,400,{error:'Choose a supported theme.'});user.theme={theme:selected,accent:text(body.accent,20)||'#f25b8b',blur:Math.min(30,Math.max(0,Number(body.blur)||12)),opacity:Math.min(1,Math.max(.5,Number(body.opacity)||.9)),updatedAt:now()};writeStore(store);return send(res,200,{theme:cleanTheme(user.theme)});}
     if (req.method === 'GET' && url.pathname === '/api/dashboard') {
       if (!user) return send(res, 401, { error: 'Authentication required.' });
       const profile = user.profile;

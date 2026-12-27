@@ -1,0 +1,8 @@
+{
+  "appId": "com.loveledger.app",
+  "appName": "LoveLedger",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}

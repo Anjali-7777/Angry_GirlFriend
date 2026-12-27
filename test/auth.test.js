@@ -91,3 +91,14 @@ test('cards, AI retrieval, long-distance settings, and private cycle consent wor
   assert.equal((await request('DELETE', '/api/cycle-tracker', null, cookie)).status, 200);
   assert.equal((await request('GET', '/api/cycle-tracker', null, cookie)).body.enabled, false);
 });
+test('health and security boundaries stay intact', async () => {
+  const health = await request('GET', '/api/health'); assert.equal(health.status, 200); assert.equal(health.body.ok, true);
+  assert.equal((await request('GET', '/api/theme')).status, 401);
+  await request('POST', '/api/auth/register', { email: 'theme@example.com', password: 'correct horse battery staple' });
+  const login = await request('POST', '/api/auth/login', { email: 'theme@example.com', password: 'correct horse battery staple' });
+  const cookie = login.cookie.split(';')[0];
+  assert.equal((await request('PUT', '/api/theme', { theme: 'not-supported' }, cookie)).status, 400);
+  const theme = await request('PUT', '/api/theme', { theme: 'lavender', blur: 18, opacity: .8 }, cookie);
+  assert.equal(theme.status, 200); assert.equal(theme.body.theme.theme, 'lavender');
+  assert.match(login.cookie, /HttpOnly/); assert.match(login.cookie, /SameSite=Lax/);
+});

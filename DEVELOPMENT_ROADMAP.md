@@ -6,13 +6,12 @@
 - Current module: Day 1 — audit, folder structure, and development environment
 - Product target: LoveLedger — Remember Her. Understand Her. Make Every Moment Count.
 - Audit date: 2026-12-19
-- Implementation status: Phase 1 documentation committed and pushed; no architecture changes made yet
+- Implementation status: Core modules 2–13 implemented locally; QA and deployment preparation complete, no live deployment claimed
 - Initial commit: `217d82e` (`docs: add LoveLedger audit and development roadmap`)
 - Modules 2–3 implementation: complete and pushed on `feat/auth-onboarding-dashboard`
-- Module 4 implementation: complete locally; commit pending
-- Module 5 implementation: complete locally; commit pending
-- Modules 6–8 implementation: complete locally; commit pending
-- Modules 9–12 implementation: complete locally; commit pending
+- Modules 4–12: implemented and tested in feature branches
+- Module 13 implementation: complete locally; commit pending
+- Modules 14–16: preparation complete locally; live deployment and signed Android release remain external steps
 
 ## Phase 1 audit
 
@@ -102,10 +101,10 @@ Each day/module is a separate feature branch. The module must be implemented, te
 | 10 | Her Handbook AI | Structured diary retrieval, fact-aware answers, unknown-fact fallback, history clearing | **Complete locally** — retrieval and authorization tests pass; provider adapter remains a future production integration |
 | 11 | Long-distance mode | Opt-in settings, timezone field, reunion countdown data, bucket-list-ready settings | **Complete locally** — settings persistence and ownership tests pass |
 | 12 | Optional cycle tracker | Explicit consent, private records, consent gate, deletion, no AI/shared exposure | **Complete locally** — disabled-by-default, consent, record, and deletion tests pass |
-| 13 | Themes/wallpapers | Theme preferences, private uploads, section styling | Upload validation and deletion work |
-| 14 | Integration/security QA | Full tests, accessibility/responsive checks, rate limits, error monitoring hooks | No critical defects; production checklist complete |
-| 15 | Web deployment | Hosted frontend/API/database, HTTPS, migrations, backups, live verification | Live URL verified; limitations documented |
-| 16 | Android follow-up | Capacitor shell, permissions, deep links, signing, AAB preparation | Web product is stable before Android work starts |
+| 13 | Themes/wallpapers | Persisted theme preferences, accent customization hook, responsive theme panel | **Complete locally** — theme ownership and validation tests pass |
+| 14 | Integration/security QA | Full automated suite, syntax checks, auth boundaries, health check, production checklist | **Complete locally** — 7 automated tests pass; manual responsive and penetration testing remain recommended |
+| 15 | Web deployment | Dockerfile, environment example, health check, deployment runbook, backup guidance | **Prepared locally** — no live deployment claimed |
+| 16 | Android follow-up | Capacitor configuration, application ID, Android preparation guide | **Prepared locally** — no signed AAB or Play Store publication claimed |
 
 ## Non-negotiable product rules
 

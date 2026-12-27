@@ -102,3 +102,15 @@ test('health and security boundaries stay intact', async () => {
   assert.equal(theme.status, 200); assert.equal(theme.body.theme.theme, 'lavender');
   assert.match(login.cookie, /HttpOnly/); assert.match(login.cookie, /SameSite=Lax/);
 });
+test('verification, password reset, export, and deletion are protected', async () => {
+  await request('POST', '/api/auth/register', { email: 'security@example.com', password: 'correct horse battery staple' });
+  const login = await request('POST', '/api/auth/login', { email: 'security@example.com', password: 'correct horse battery staple' });
+  const cookie = login.cookie.split(';')[0];
+  assert.equal((await request('POST', '/api/auth/verify/request', {}, cookie)).status, 202);
+  assert.equal((await request('POST', '/api/auth/password-reset/request', { email: 'security@example.com' })).status, 202);
+  const exportResponse = await request('GET', '/api/account/export', null, cookie);
+  assert.equal(exportResponse.status, 200); assert.equal(exportResponse.body.user.email, 'security@example.com'); assert.equal(exportResponse.body.user.passwordHash, undefined);
+  const deletion = await request('POST', '/api/account/delete', { confirm: 'DELETE' }, cookie);
+  assert.equal(deletion.status, 200);
+  assert.equal((await request('GET', '/api/account/export', null, cookie)).status, 401);
+});

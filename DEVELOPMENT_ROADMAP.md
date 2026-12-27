@@ -12,6 +12,7 @@
 - Modules 4–12: implemented and tested in feature branches
 - Module 13 implementation: complete locally; commit pending
 - Modules 14–16: preparation complete locally; live deployment and signed Android release remain external steps
+- Render/PostgreSQL security foundation: schema, migration command, Render blueprint, rate limiting, same-origin protection, account export/deletion, verification/reset routes, and security tests added; runtime data adapter migration remains the next staging task
 
 ## Phase 1 audit
 
@@ -81,7 +82,7 @@ Recommended production foundations:
 - Server-side AI provider adapter with retrieval from authorized structured records; no API keys in the browser.
 - Capacitor only after the stable web product is live, consistent with the workflow instructions.
 
-For the current implementation environment, Python was unavailable, so Modules 2–3 use a dependency-light Node.js HTTP server with the same API/security boundaries. This is a temporary runtime adaptation, not the final preferred FastAPI deployment choice.
+For the current implementation environment, Python was unavailable, so the product uses a dependency-light Node.js HTTP server. PostgreSQL schema and migration tooling are now included for Render, but the request handlers still use the local JSON adapter until the runtime persistence adapter is switched over and verified against a managed database.
 
 ## Ordered implementation plan
 

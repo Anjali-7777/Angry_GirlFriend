@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { URL } = require('node:url');
+const { rateLimit, securityHeaders, sameOrigin, resetToken } = require('./security');
 
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
@@ -139,6 +140,9 @@ const THEMES=new Set(['soft-pink','lavender','midnight','cream','cherry','rose-g
 function cleanTheme(theme){return {theme:theme.theme,accent:theme.accent,blur:theme.blur,opacity:theme.opacity,updatedAt:theme.updatedAt};}
 
 async function handler(req, res) {
+  Object.entries(securityHeaders()).forEach(([key, value]) => res.setHeader(key, value));
+  if (!rateLimit(req, req.url.startsWith('/api/auth') ? 30 : 180)) return send(res, 429, { error: 'Too many requests. Please try again shortly.' });
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && !sameOrigin(req)) return send(res, 403, { error: 'Cross-site request blocked.' });
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const store = readStore();
   const user = sessionUser(req, store);
@@ -171,6 +175,36 @@ async function handler(req, res) {
       const token = parseCookies(req).ll_session;
       store.sessions = store.sessions.filter(item => item.tokenHash !== hash(token || '')); writeStore(store);
       return send(res, 200, { ok: true }, { 'Set-Cookie': cookieHeader('', 0) });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/auth/verify/request') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' });
+      const token = resetToken(); user.verificationTokenHash = hash(token); writeStore(store);
+      return send(res, 202, { message: 'If email delivery is configured, a verification message will be sent.' });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/auth/verify/confirm') {
+      const body = await readBody(req); const found = store.users.find(item => item.verificationTokenHash === hash(text(body.token, 200)));
+      if (!found) return send(res, 400, { error: 'Verification token is invalid or expired.' });
+      found.emailVerifiedAt = now(); found.verificationTokenHash = null; writeStore(store); return send(res, 200, { verified: true });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/auth/password-reset/request') {
+      const body = await readBody(req); const found = store.users.find(item => item.email === email(body.email));
+      if (found) { const token = resetToken(); found.resetTokenHash = hash(token); found.resetTokenExpiresAt = Date.now() + 15 * 60 * 1000; writeStore(store); }
+      return send(res, 202, { message: 'If that email belongs to an account, reset instructions will be sent.' });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/auth/password-reset/confirm') {
+      const body = await readBody(req); const found = store.users.find(item => item.resetTokenHash === hash(text(body.token, 200)) && item.resetTokenExpiresAt > Date.now());
+      if (!found || !validPassword(body.password)) return send(res, 400, { error: 'Reset token or new password is invalid.' });
+      found.passwordHash = passwordHash(body.password); found.resetTokenHash = null; found.resetTokenExpiresAt = null; store.sessions = store.sessions.filter(item => item.userId !== found.id); writeStore(store); return send(res, 200, { reset: true });
+    }
+    if (req.method === 'GET' && url.pathname === '/api/account/export') {
+      if (!user) return send(res, 401, { error: 'Authentication required.' });
+      const exported = { exportedAt: now(), user: { id: user.id, email: user.email, createdAt: user.createdAt, profile: user.profile }, diary: user.diary || [], importantDates: user.importantDates || [], memories: user.memories || [], reminders: user.reminders || [], wishlist: user.wishlist || [], apologies: user.apologies || [], cards: user.cards || [], longDistance: user.longDistance || null, theme: user.theme || null };
+      return send(res, 200, exported, { 'Content-Disposition': 'attachment; filename="loveledger-export.json"' });
+    }
+    if ((req.method === 'DELETE' && url.pathname === '/api/account') || (req.method === 'POST' && url.pathname === '/api/account/delete')) {
+      if (!user) return send(res, 401, { error: 'Authentication required.' });
+      const body = await readBody(req); if (body.confirm !== 'DELETE') return send(res, 400, { error: 'Type DELETE to confirm account deletion.' });
+      store.users = store.users.filter(item => item.id !== user.id); store.sessions = store.sessions.filter(item => item.userId !== user.id); writeStore(store); return send(res, 200, { deleted: true }, { 'Set-Cookie': cookieHeader('', 0) });
     }
     if (req.method === 'GET' && url.pathname === '/api/me') return send(res, user ? 200 : 401, user ? { user: cleanUser(user) } : { error: 'Authentication required.' });
     if (req.method === 'POST' && url.pathname === '/api/onboarding') {

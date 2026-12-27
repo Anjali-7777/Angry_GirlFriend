@@ -5,9 +5,13 @@
   "description": "LoveLedger relationship companion",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/auth.test.js"
+    "test": "set LOVELEDGER_TEST=1&& node --test test/auth.test.js",
+    "db:migrate": "node db/migrate.js"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
   }
 }
